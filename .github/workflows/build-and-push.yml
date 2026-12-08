@@ -35,8 +35,8 @@ jobs:
       - name: 📦 Baixar dependências
         run: go mod download
 
-      - name: Tidy Go modules
-        run: go mod tidy
+      - name: ✅ Verificar go.mod e go.sum
+        run: go mod tidy -diff
 
       - name: 🎨 Verificar formatação
         shell: bash
@@ -59,14 +59,14 @@ jobs:
 
       - name: 🛡️ Executar Gosec
         run: |
-          go install github.com/securego/gosec/v2/cmd/gosec@latest
+          go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0
           "$(go env GOPATH)/bin/gosec" ./...
 
       - name: 🔨 Compilar aplicação
         run: go build -trimpath -ldflags="-s -w" -o /tmp/evaluation-service .
 
       - name: 🛡️ Analisar dependências
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -84,7 +84,7 @@ jobs:
           cache-to: type=gha,mode=max
 
       - name: 🔐 Analisar imagem Docker
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
           format: table
